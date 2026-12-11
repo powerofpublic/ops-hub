@@ -222,7 +222,9 @@ select option { background:#fff; }
 #chart-projects { gap:18px; }
 .bar-fill.gray { background:linear-gradient(90deg,#b8b2a8,#d4cec6); }
 .ri-project { padding:14px 0;border-top:1px solid var(--border); }
-.dash-alert { display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 20px;border-radius:12px;margin-bottom:12px;font-size:13px;line-height:1.5;border:1.5px solid; }
+.dash-alert { display:flex;flex-direction:column;padding:6px 20px;border-radius:12px;margin-bottom:12px;font-size:13px;line-height:1.5;border:1.5px solid; }
+.dash-alert-row { display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 0; }
+.dash-alert-row + .dash-alert-row { border-top:1px solid currentColor; border-top-color:rgba(128,128,128,.3); }
 #dash-alerts:not(:empty) { margin-bottom:16px; }
 .dash-alert .dash-alert-text { flex:1;min-width:240px; }
 .dash-alert.amber { background:#fef3c7;border-color:#f0d58a;color:#92400e; }
@@ -1083,7 +1085,13 @@ function renderBilledToDate(){
 }
 function renderDashAlerts(){
   const el=document.getElementById('dash-alerts');
-  const now=new Date(); let html='';
+  const now=new Date(); const rows=[]; let cls='note';
+  const dow=now.getDay();
+  const todayStr=isoLocal(now);
+  if(dow>=1&&dow<=5&&!entries.some(e=>e.date===todayStr)){
+    rows.push(`<div class="dash-alert-row"><div class="dash-alert-text"><strong>Track your time daily.</strong> Nothing is logged for today yet. Log your hours before you wrap up.</div>
+      <button class="btn btn-primary btn-sm" onclick="openEntryModal()">＋ Log Time</button></div>`);
+  }
   const r=readyToInvoiceData();
   if(r.rows.length){
     const due=new Date(now.getFullYear(),now.getMonth(),4);
@@ -1091,20 +1099,14 @@ function renderDashAlerts(){
     const diff=Math.round((due-today)/86400000);
     const dueLabel=due.toLocaleDateString('en-US',{month:'long',day:'numeric'});
     const mName=new Date(r.key+'-01T12:00:00').toLocaleDateString('en-US',{month:'long'});
-    let when,cls;
+    let when;
     if(diff>0){when='due in '+diff+' day'+(diff!==1?'s':'');cls='amber';}
     else if(diff===0){when='due today';cls='red';}
     else {when='overdue by '+(-diff)+' day'+(-diff!==1?'s':'');cls='red';}
-    html+=`<div class="dash-alert ${cls}"><div class="dash-alert-text"><strong>Invoicing reminder:</strong> ${mName} invoices are due ${dueLabel} (${when}). ${money0(r.total)} is ready across ${r.rows.length} project${r.rows.length!==1?'s':''}.</div>
-      <button class="btn btn-orange btn-sm" onclick="showView('invoice')">🧾 Create Invoice</button></div>`;
+    rows.push(`<div class="dash-alert-row"><div class="dash-alert-text"><strong>Invoicing reminder:</strong> ${mName} invoices are due ${dueLabel} (${when}). ${money0(r.total)} is ready across ${r.rows.length} project${r.rows.length!==1?'s':''}.</div>
+      <button class="btn btn-orange btn-sm" onclick="showView('invoice')">🧾 Create Invoice</button></div>`);
   }
-  const dow=now.getDay();
-  const todayStr=isoLocal(now);
-  if(dow>=1&&dow<=5&&!entries.some(e=>e.date===todayStr)){
-    html+=`<div class="dash-alert note"><div class="dash-alert-text"><strong>Track your time daily.</strong> Nothing is logged for today yet. Log your hours before you wrap up.</div>
-      <button class="btn btn-primary btn-sm" onclick="openEntryModal()">＋ Log Time</button></div>`;
-  }
-  el.innerHTML=html;
+  el.innerHTML=rows.length?`<div class="dash-alert ${cls}">${rows.join('')}</div>`:'';
 }
 function renderDashboard(){
   const now=new Date();
