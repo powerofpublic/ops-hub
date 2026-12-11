@@ -613,9 +613,12 @@ window._fbUpdate = (p,v)  => update(ref(db,p),v);
 window._fbSignOut= ()     => signOut(auth);
 window._fbListen = (p,cb) => onValue(ref(db,p), s => cb(s.val()));
 const provider = new GoogleAuthProvider();
+const ALLOWED_EMAIL = 'cwatkinsrobinson@gmail.com';
+let _denied = false;
 onAuthStateChanged(auth, user => {
-  if (user) { window._fbReady = true; initData(); }
-  else { signInWithPopup(auth, provider).catch(() => {}); }
+  if (user && user.email === ALLOWED_EMAIL) { window._fbReady = true; initData(); }
+  else if (user) { _denied = true; signOut(auth); document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#1A1A2E">Access denied. Close this tab.</p>'; }
+  else if (!_denied) { signInWithPopup(auth, provider).catch(() => {}); }
 });
 </script>
 

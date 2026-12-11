@@ -463,8 +463,7 @@ function generate() {
   // Increment estimate counter
   localStorage.setItem('pop_est_num', estNum + 1);
 
-  // POST to a local generation endpoint — or use Anthropic API to generate
-  // Since this is a static site, we use a client-side approach with the
+  // Static site: the document is generated in the browser with the
   // docx library loaded from CDN
   generateDocx(data).then(() => {
     btn.disabled = false;
