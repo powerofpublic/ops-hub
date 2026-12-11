@@ -113,9 +113,9 @@ nav button.active { color:var(--pink);background:var(--pink-light);font-weight:6
 main { padding:28px 32px;max-width:1440px;margin:0 auto; }
 .view { display:none; }
 .view.active { display:block; }
-.page-
-.page-title { font-family:Georgia, 'Times New Roman', serif;font-size:30px;font-weight:900;color:var(--text); }
-.page-sub { color:var(--muted);font-size:12px;margin-top:4px; }
+.page-header { display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:28px; }
+.page-title { font-family:Georgia, 'Times New Roman', serif;font-size:28px;font-weight:900;color:var(--text); }
+.page-sub { color:var(--muted);font-size:14px;margin-top:6px; }
 .btn { background:var(--surface);border:1.5px solid var(--border2);color:var(--text2);font-family:Arial, sans-serif;font-size:12.5px;font-weight:500;padding:8px 16px;border-radius:8px;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px; }
 .btn:hover { border-color:var(--pink);color:var(--pink);background:var(--pink-light); }
 .btn-primary { background:var(--pink);color:#fff;border-color:var(--pink); }
@@ -158,7 +158,7 @@ main { padding:28px 32px;max-width:1440px;margin:0 auto; }
 .entry-project { font-size:12.5px;font-weight:500; }
 .entry-meta { color:var(--muted);font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
 .entry-hours { font-family:Georgia, 'Times New Roman', serif;font-size:18px;font-weight:700;color:var(--pink);flex-shrink:0; }
-.week-nav { display:flex;align-items:center;gap:12px;margin-bottom:20px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:14px 20px;box-shadow:var(--shadow); }
+.week-nav { display:flex;align-items:center;gap:12px;margin-bottom:28px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:14px 20px;box-shadow:var(--shadow); }
 .week-label { font-family:Georgia, 'Times New Roman', serif;font-size:18px;font-weight:700;flex:1; }
 .week-hours { font-size:13px;color:var(--muted); }
 .week-hours strong { color:var(--orange); }
@@ -208,14 +208,22 @@ select option { background:#fff; }
 .proj-toggle.open { margin-bottom:24px; }
 .bar-fill.gray { background:linear-gradient(90deg,#b8b2a8,#d4cec6); }
 .ri-project { padding:14px 0;border-top:1px solid var(--border); }
+.dash-alert { display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 20px;border-radius:12px;margin-bottom:12px;font-size:13px;line-height:1.5;border:1.5px solid; }
+.dash-alert .dash-alert-text { flex:1;min-width:240px; }
+.dash-alert.amber { background:#fef3c7;border-color:#f0d58a;color:#92400e; }
+.dash-alert.red { background:var(--pink-light);border-color:var(--pink);color:#9d1052; }
+.dash-alert.note { background:var(--surface);border-color:var(--border2);color:var(--text2); }
+.bd-box { background:var(--surface2);border:1.5px solid var(--border);border-radius:14px;padding:26px; }
+.bd-month { padding:16px 0;border-top:1px solid var(--border); }
+.bd-month-head { display:flex;align-items:baseline;gap:10px;font-family:Georgia,serif;font-size:15px;font-weight:700; }
+.bd-row { display:flex;align-items:baseline;gap:12px;font-size:12.5px;color:var(--text2);padding:6px 0 0 14px; }
 .ri-head { display:flex;align-items:baseline;gap:10px;flex-wrap:wrap; }
 .ri-month { display:flex;align-items:center;gap:12px;font-size:12.5px;color:var(--text2);padding:6px 0 0 14px; }
-.report-controls { background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:18px 22px;display:flex;gap:14px;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;box-shadow:var(--shadow); }
+.report-controls { background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:18px 22px;display:flex;gap:14px;align-items:flex-end;margin-bottom:28px;flex-wrap:wrap;box-shadow:var(--shadow); }
 .report-controls .form-group { margin:0;min-width:150px; }
 .report-summary { background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:20px;box-shadow:var(--shadow);line-height:1.75;font-size:13.5px;color:var(--text2); }
 .report-summary strong { color:var(--text); }
 .invoice-preview { background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:36px 40px;max-width:760px;margin:0 auto;box-shadow:var(--shadow-lg);font-family:Arial, sans-serif; }
-.invoice-
 .invoice-logo { display:flex;flex-direction:column;gap:0;padding-left:0; }
 .invoice-number { font-size:12px;color:var(--muted);text-align:right;flex-shrink:0; }
 .invoice-number strong { display:block;font-family:Georgia, 'Times New Roman', serif;font-size:18px;font-weight:700;color:var(--text);letter-spacing:-.5px;margin:4px 0 6px; }
@@ -240,10 +248,10 @@ select option { background:#fff; }
 .inv-hist-num { font-weight:700;color:var(--pink);min-width:100px; }
 .inv-hist-client { flex:1;font-size:12px; }
 .inv-hist-amt { color:var(--green);font-weight:600;min-width:80px;text-align:right; }
-.calendar-nav { display:flex;align-items:center;gap:12px;margin-bottom:20px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:14px 20px;box-shadow:var(--shadow); }
+.calendar-nav { display:flex;align-items:center;gap:12px;margin-bottom:28px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:14px 20px;box-shadow:var(--shadow); }
 .cal-month-label { font-family:Georgia, 'Times New Roman', serif;font-size:20px;font-weight:900;flex:1; }
 .cal-grid { display:grid;grid-template-columns:repeat(7,1fr);gap:4px; }
-.cal-
+.cal-header { text-align:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);padding:8px 0; }
 .cal-day { background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:8px;min-height:100px;cursor:pointer;transition:all .15s;position:relative; }
 .cal-day:hover { border-color:var(--pink);background:var(--pink-light); }
 .cal-day.today { border-color:var(--pink);border-width:2px; }
@@ -354,11 +362,14 @@ select option { background:#fff; }
       <button class="btn btn-orange" onclick="showView('invoice')">🧾 Create Invoice</button>
     </div>
   </div>
+  <div id="dash-alerts"></div>
   <div class="week-nav">
-    <button class="btn" onclick="dashShiftMonth(-1)">← Prev</button>
     <div class="week-label" id="dash-month-label"></div>
-    <button class="btn" onclick="dashShiftMonth(1)">Next →</button>
-    <button class="btn btn-primary" onclick="dashThisMonth()">This Month</button>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" onclick="dashShiftMonth(-1)">← Prev</button>
+      <button class="btn" onclick="dashShiftMonth(1)">Next →</button>
+      <button class="btn btn-primary" onclick="dashThisMonth()">This Month</button>
+    </div>
   </div>
   <!-- Billable stats row -->
   <div class="stat-grid">
@@ -391,9 +402,9 @@ select option { background:#fff; }
       <div class="stat-sub">with activity <span class="dm-lbl">this month</span></div>
     </div>
   </div>
-  <div class="card" id="ready-invoice" style="margin-bottom:24px;"></div>
+  <div class="card" id="ready-invoice" style="margin-bottom:24px;display:none;"></div>
   <div class="dash-grid">
-    <div class="card"><div class="card-title" style="margin-bottom:12px;">Hours by Project</div>
+    <div class="card"><div class="card-title" style="margin-bottom:12px;">Total Hours by Project</div>
       <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
         <select id="dash-proj-scope" onchange="dashProjScopeChange()" style="flex:1;min-width:150px;width:auto;">
           <option value="month">Selected month</option>
@@ -406,6 +417,7 @@ select option { background:#fff; }
       <div id="chart-note" style="font-size:11px;color:var(--muted);margin-top:14px;"></div></div>
     <div class="card"><div class="card-title">Recent Entries</div><div class="entry-list" id="recent-entries"></div></div>
   </div>
+  <div id="billed-to-date" style="margin-top:24px;"></div>
 </div>
 
 <!-- TIMESHEET -->
@@ -470,12 +482,12 @@ select option { background:#fff; }
       <button class="btn btn-orange" onclick="exportExpensesQB()">⬇ QuickBooks</button>
     </div>
   </div>
-  <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px;">
+  <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:28px;">
     <div class="stat-card pink"><div class="stat-label">This Month</div><div class="stat-value" id="exp-stat-month">$0</div><div class="stat-sub">total expenses</div></div>
     <div class="stat-card orange"><div class="stat-label">Unreimbursed</div><div class="stat-value" id="exp-stat-unreimb">$0</div><div class="stat-sub">pending reimbursement</div></div>
     <div class="stat-card green"><div class="stat-label">Billable to Clients</div><div class="stat-value" id="exp-stat-billable">$0</div><div class="stat-sub">pass-through expenses</div></div>
   </div>
-  <div class="report-controls" style="margin-bottom:16px;">
+  <div class="report-controls">
     <div class="form-group"><label class="form-label">From</label><input type="date" id="exp-filter-from"></div>
     <div class="form-group"><label class="form-label">To</label><input type="date" id="exp-filter-to"></div>
     <div class="form-group"><label class="form-label">Project</label><select id="exp-filter-project"><option value="">All Projects</option></select></div>
@@ -1014,41 +1026,103 @@ function renderHoursChart(){
   }).join(''):'<div style="color:var(--muted)">'+(q?'No matching projects':'No hours logged in this period')+'</div>';
   document.getElementById('chart-note').textContent=note+(rows.some(r=>!isActiveProject(r.p))?' Gray bars are inactive projects.':'');
 }
+function billableProj(p){return p&&(p.status==='active-billable'||p.status==='inactive-billed');}
+function projMonthAmt(p,h){return p.projectType==='retainer'?(p.retainerAmt||0):h*p.rate;}
+function monthKeyOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function prevMonthKey(){const d=new Date();return monthKeyOf(new Date(d.getFullYear(),d.getMonth()-1,1));}
+function curMonthKey(){return monthKeyOf(new Date());}
+function monthLabelOf(key){return new Date(key+'-01T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'});}
+function money0(n){return '$'+Math.round(n).toLocaleString();}
+function readyToInvoiceData(){
+  const pk=prevMonthKey(), g={};
+  entries.forEach(e=>{
+    if(e.invoiced||!e.date||e.date.slice(0,7)!==pk)return;
+    const p=gp(e.projectId); if(!billableProj(p))return;
+    (g[p.id]=g[p.id]||{p:p,h:0}).h+=e.hours;
+  });
+  const rows=Object.values(g).map(x=>({p:x.p,h:x.h,amt:projMonthAmt(x.p,x.h)})).sort((a,b)=>(a.p.code||'').localeCompare(b.p.code||''));
+  return {key:pk,rows:rows,total:rows.reduce((s,r)=>s+r.amt,0)};
+}
 function renderReadyToInvoice(){
   const el=document.getElementById('ready-invoice');
-  const billable=p=>p&&(p.status==='active-billable'||p.status==='inactive-billed');
-  const groups={};
+  const r=readyToInvoiceData();
+  if(!r.rows.length){el.style.display='none';el.innerHTML='';return;}
+  const now=new Date();
+  const due=new Date(now.getFullYear(),now.getMonth(),4).toLocaleDateString('en-US',{month:'long',day:'numeric'});
+  el.style.display='block';
+  el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px;">
+      <div class="card-title" style="margin:0;">Ready to Invoice: ${monthLabelOf(r.key)}</div>
+      <div style="font-size:12px;color:var(--muted);">Invoice by ${due} · <strong style="font-family:Georgia,serif;font-size:20px;color:var(--text);">${money0(r.total)}</strong></div>
+    </div>`+r.rows.map(x=>`<div class="ri-project"><div class="ri-head">
+        <span style="color:var(--pink);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">${x.p.code}</span>
+        <span style="font-family:Georgia,serif;font-size:15px;font-weight:700;">${x.p.name}</span>
+        <span style="color:var(--muted);font-size:12px;">${x.h.toFixed(1)} hrs${x.p.projectType==='retainer'?' · retainer':''}</span>
+        <span style="margin-left:auto;font-weight:700;color:var(--green);">${money0(x.amt)}</span></div></div>`).join('')
+    +`<div style="margin-top:16px;"><button class="btn btn-orange btn-sm" onclick="showView('invoice')">🧾 Create Invoice</button></div>`;
+}
+let billedYear=String(new Date().getFullYear());
+function billedYearChange(v){billedYear=v;renderBilledToDate();}
+function renderBilledToDate(){
+  const el=document.getElementById('billed-to-date');
+  const pk=prevMonthKey(), ck=curMonthKey();
+  const months={};
   entries.forEach(e=>{
-    if(e.invoiced||!e.date)return;
-    const p=gp(e.projectId); if(!billable(p))return;
-    const g=groups[p.id]=groups[p.id]||{p:p,months:{}};
+    if(!e.date)return;
     const m=e.date.slice(0,7);
-    (g.months[m]=g.months[m]||{h:0}).h+=e.hours;
+    if(m>=ck)return;
+    const p=gp(e.projectId); if(!billableProj(p))return;
+    if(m===pk&&!e.invoiced)return;
+    const mo=months[m]=months[m]||{};
+    const row=mo[p.id]=mo[p.id]||{p:p,h:0};
+    row.h+=e.hours;
   });
-  const list=Object.values(groups).map(g=>{
-    const months=Object.keys(g.months).sort().map(m=>{
-      const h=g.months[m].h;
-      const amt=g.p.projectType==='retainer'?(g.p.retainerAmt||0):h*g.p.rate;
-      return {m:m,h:h,amt:amt,retainer:g.p.projectType==='retainer'};
-    });
-    return {p:g.p,months:months,total:months.reduce((s,x)=>s+x.amt,0),first:months[0].m};
-  }).sort((a,b)=>a.first.localeCompare(b.first)||(a.p.code||'').localeCompare(b.p.code||''));
-  const grand=list.reduce((s,g)=>s+g.total,0);
-  const money=n=>'$'+Math.round(n).toLocaleString();
-  const head=`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px;">
-      <div class="card-title" style="margin:0;">Ready to Invoice</div>
-      <div style="font-size:12px;color:var(--muted);">Unbilled time, all months${list.length?` · <strong style="font-family:Georgia,serif;font-size:20px;color:var(--text);">${money(grand)}</strong>`:''}</div>
-    </div>`;
-  if(!list.length){el.innerHTML=head+'<div style="color:var(--muted);font-size:13px;padding-top:12px;">Nothing waiting to be invoiced.</div>';return;}
-  el.innerHTML=head+list.map(g=>`<div class="ri-project">
-      <div class="ri-head"><span style="color:var(--pink);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">${g.p.code}</span>
-        <span style="font-family:Georgia,serif;font-size:15px;font-weight:700;">${g.p.name}</span>
-        <span style="color:var(--muted);font-size:12px;">${g.p.client||''}</span>
-        <span style="margin-left:auto;font-weight:700;color:var(--green);">${money(g.total)}</span></div>
-      ${g.months.map(x=>`<div class="ri-month"><span style="min-width:130px;">${new Date(x.m+'-01T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'})}</span>
-        <span style="color:var(--muted);">${x.h.toFixed(1)} hrs${x.retainer?' · retainer':''}</span>
-        <span style="margin-left:auto;">${money(x.amt)}</span></div>`).join('')}
-    </div>`).join('')+`<div style="margin-top:16px;"><button class="btn btn-orange btn-sm" onclick="showView('invoice')">🧾 Create Invoice</button></div>`;
+  const keys=Object.keys(months).sort().reverse();
+  const years=[...new Set(keys.map(k=>k.slice(0,4)))];
+  if(billedYear!=='all'&&!years.includes(billedYear)&&years.length)billedYear=years[0];
+  const shown=keys.filter(k=>billedYear==='all'||k.slice(0,4)===billedYear);
+  const monthData=shown.map(k=>{
+    const rows=Object.values(months[k]).map(x=>({p:x.p,h:x.h,amt:projMonthAmt(x.p,x.h)})).sort((a,b)=>(a.p.code||'').localeCompare(b.p.code||''));
+    return {k:k,rows:rows,total:rows.reduce((t,r)=>t+r.amt,0)};
+  });
+  const grand=monthData.reduce((t,m)=>t+m.total,0);
+  const opts=years.map(y=>`<option value="${y}"${y===billedYear?' selected':''}>${y}</option>`).join('')+`<option value="all"${billedYear==='all'?' selected':''}>All years</option>`;
+  el.innerHTML=`<div class="bd-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px;">
+      <div><div class="card-title" style="margin:0 0 4px;">Billed to Date</div>
+        <div style="font-size:12px;color:var(--muted);">Completed months, most recent first</div></div>
+      <div style="display:flex;align-items:center;gap:14px;">
+        <select onchange="billedYearChange(this.value)" style="width:auto;">${opts}</select>
+        <strong style="font-family:Georgia,serif;font-size:22px;color:var(--text);">${money0(grand)}</strong>
+      </div>
+    </div>`+(monthData.length?monthData.map(m=>`<div class="bd-month">
+      <div class="bd-month-head"><span>${monthLabelOf(m.k)}</span><span style="margin-left:auto;color:var(--green);">${money0(m.total)}</span></div>
+      ${m.rows.map(r=>`<div class="bd-row"><span style="color:var(--pink);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;min-width:54px;">${r.p.code}</span><span>${r.p.name}</span><span style="color:var(--muted);">${r.h.toFixed(1)} hrs</span><span style="margin-left:auto;">${money0(r.amt)}</span></div>`).join('')}
+    </div>`).join(''):`<div style="color:var(--muted);font-size:13px;padding-top:14px;">No billed months yet.</div>`)+`</div>`;
+}
+function renderDashAlerts(){
+  const el=document.getElementById('dash-alerts');
+  const now=new Date(); let html='';
+  const r=readyToInvoiceData();
+  if(r.rows.length){
+    const due=new Date(now.getFullYear(),now.getMonth(),4);
+    const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    const diff=Math.round((due-today)/86400000);
+    const dueLabel=due.toLocaleDateString('en-US',{month:'long',day:'numeric'});
+    const mName=new Date(r.key+'-01T12:00:00').toLocaleDateString('en-US',{month:'long'});
+    let when,cls;
+    if(diff>0){when='due in '+diff+' day'+(diff!==1?'s':'');cls='amber';}
+    else if(diff===0){when='due today';cls='red';}
+    else {when='overdue by '+(-diff)+' day'+(-diff!==1?'s':'');cls='red';}
+    html+=`<div class="dash-alert ${cls}"><div class="dash-alert-text"><strong>Invoicing reminder:</strong> ${mName} invoices are due ${dueLabel} (${when}). ${money0(r.total)} is ready across ${r.rows.length} project${r.rows.length!==1?'s':''}.</div>
+      <button class="btn btn-orange btn-sm" onclick="showView('invoice')">🧾 Create Invoice</button></div>`;
+  }
+  const dow=now.getDay();
+  const todayStr=isoLocal(now);
+  if(dow>=1&&dow<=5&&!entries.some(e=>e.date===todayStr)){
+    html+=`<div class="dash-alert note"><div class="dash-alert-text"><strong>Track your time daily.</strong> Nothing is logged for today yet. Log your hours before you wrap up.</div>
+      <button class="btn btn-primary btn-sm" onclick="openEntryModal()">＋ Log Time</button></div>`;
+  }
+  el.innerHTML=html;
 }
 function renderDashboard(){
   const now=new Date();
@@ -1106,6 +1180,8 @@ function renderDashboard(){
 
   renderHoursChart();
   renderReadyToInvoice();
+  renderBilledToDate();
+  renderDashAlerts();
 
   // Recent entries
   const recent=[...entries].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
