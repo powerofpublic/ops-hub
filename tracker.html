@@ -1047,6 +1047,8 @@ function renderReadyToInvoice(){
 }
 let billedYear=String(new Date().getFullYear());
 function billedYearChange(v){billedYear=v;renderBilledToDate();}
+let billedView='month';
+function billedViewChange(v){billedView=v;renderBilledToDate();}
 function renderBilledToDate(){
   const el=document.getElementById('billed-to-date');
   const pk=prevMonthKey(), ck=curMonthKey();
@@ -1071,18 +1073,38 @@ function renderBilledToDate(){
   });
   const grand=monthData.reduce((t,m)=>t+m.total,0);
   const opts=years.map(y=>`<option value="${y}"${y===billedYear?' selected':''}>${y}</option>`).join('')+`<option value="all"${billedYear==='all'?' selected':''}>All years</option>`;
+  const codeSpan=p=>`<span style="color:var(--pink);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;min-width:54px;">${p.code}</span>`;
+  let body;
+  if(!monthData.length){
+    body=`<div style="color:var(--muted);font-size:13px;padding-top:14px;">No billed months yet.</div>`;
+  } else if(billedView==='project'){
+    const byP={};
+    monthData.forEach(m=>m.rows.forEach(r=>{
+      const g=byP[r.p.id]=byP[r.p.id]||{p:r.p,months:[],total:0,hours:0};
+      g.months.push({k:m.k,h:r.h,amt:r.amt}); g.total+=r.amt; g.hours+=r.h;
+    }));
+    const projData=Object.values(byP).sort((a,b)=>(a.p.code+' '+a.p.name).localeCompare(b.p.code+' '+b.p.name,undefined,{sensitivity:'base'}));
+    body='<div class="bd-grid">'+projData.map(g=>`<div class="bd-month">
+      <div class="bd-month-head">${codeSpan(g.p)}<span>${g.p.name}</span><span style="margin-left:auto;color:var(--green);">${money0(g.total)}</span></div>
+      ${g.months.map(x=>`<div class="bd-row"><span style="min-width:54px;"></span><span>${monthLabelOf(x.k)}</span><span style="color:var(--muted);">${x.h.toFixed(1)} hrs</span><span style="margin-left:auto;">${money0(x.amt)}</span></div>`).join('')}
+    </div>`).join('')+'</div>';
+  } else {
+    body='<div class="bd-grid">'+monthData.map(m=>`<div class="bd-month">
+      <div class="bd-month-head"><span>${monthLabelOf(m.k)}</span><span style="margin-left:auto;color:var(--green);">${money0(m.total)}</span></div>
+      ${m.rows.map(r=>`<div class="bd-row">${codeSpan(r.p)}<span>${r.p.name}</span><span style="color:var(--muted);">${r.h.toFixed(1)} hrs</span><span style="margin-left:auto;">${money0(r.amt)}</span></div>`).join('')}
+    </div>`).join('')+'</div>';
+  }
+  const tabBtn=(v,label)=>`<button class="btn btn-sm ${billedView===v?'btn-primary':''}" onclick="billedViewChange('${v}')">${label}</button>`;
   el.innerHTML=`<div class="bd-box">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px;">
       <div><div class="card-title" style="margin:0 0 4px;">Billed to Date</div>
-        <div style="font-size:12px;color:var(--muted);">Completed months, most recent first</div></div>
-      <div style="display:flex;align-items:center;gap:14px;">
+        <div style="font-size:12px;color:var(--muted);">${billedView==='project'?'Billable projects only, A to Z':'Completed months, most recent first'}</div></div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div style="display:flex;gap:6px;">${tabBtn('month','By month')}${tabBtn('project','By project')}</div>
         <select onchange="billedYearChange(this.value)" style="width:auto;">${opts}</select>
         <strong style="font-family:Georgia,serif;font-size:22px;color:var(--text);">${money0(grand)}</strong>
       </div>
-    </div>`+(monthData.length?'<div class="bd-grid">'+monthData.map(m=>`<div class="bd-month">
-      <div class="bd-month-head"><span>${monthLabelOf(m.k)}</span><span style="margin-left:auto;color:var(--green);">${money0(m.total)}</span></div>
-      ${m.rows.map(r=>`<div class="bd-row"><span style="color:var(--pink);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;min-width:54px;">${r.p.code}</span><span>${r.p.name}</span><span style="color:var(--muted);">${r.h.toFixed(1)} hrs</span><span style="margin-left:auto;">${money0(r.amt)}</span></div>`).join('')}
-    </div>`).join('')+'</div>':`<div style="color:var(--muted);font-size:13px;padding-top:14px;">No billed months yet.</div>`)+`</div>`;
+    </div>`+body+`</div>`;
 }
 function renderDashAlerts(){
   const el=document.getElementById('dash-alerts');
