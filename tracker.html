@@ -523,27 +523,45 @@ select option { background:#fff; }
 <div class="view" id="view-reports">
   <div class="page-header">
     <div><div class="page-title">Reports</div><div class="page-sub">Includes billable expenses in totals</div></div>
-    <div class="btn-group">
+    <div class="btn-group" id="report-export-btns">
       <button class="btn btn-green" onclick="exportCSV()">⬇ CSV</button>
       <button class="btn" onclick="exportReportWord()" style="border-color:#2b579a;color:#2b579a;">⬇ Word (.doc)</button>
       <button class="btn" onclick="exportReportPDF()" style="border-color:#c0392b;color:#c0392b;">⬇ PDF</button>
       <button class="btn btn-orange" onclick="exportTimeQB()">⬇ QuickBooks</button>
     </div>
   </div>
+  <div style="display:flex;gap:8px;margin-bottom:20px;">
+    <button class="btn btn-sm btn-primary" id="rm-time" onclick="setReportMode('time')">Time Report</button>
+    <button class="btn btn-sm" id="rm-activity" onclick="setReportMode('activity')">Activity Statements</button>
+  </div>
   <div class="report-controls">
     <div class="form-group"><label class="form-label">From</label><input type="date" id="report-from"></div>
     <div class="form-group"><label class="form-label">To</label><input type="date" id="report-to"></div>
     <div class="form-group"><label class="form-label">Project</label><select id="report-project"><option value="">All Projects</option></select></div>
-    <div class="form-group"><label class="form-label">Group By</label>
+    <div class="form-group" id="report-group-wrap"><label class="form-label">Group By</label>
       <select id="report-group"><option value="project">Project</option><option value="task">Task</option><option value="date">Date</option></select>
     </div>
-    <button class="btn btn-primary" onclick="runReport()">Run Report</button>
+    <button class="btn btn-primary" id="report-run-btn" onclick="runReport()">Run Report</button>
+    <button class="btn btn-primary" id="activity-run-btn" style="display:none;" onclick="runActivityReport()">Generate Statements</button>
   </div>
+  <div id="time-report-area">
   <div class="report-summary" id="report-summary" style="display:none;"></div>
   <div class="card" style="padding:0;overflow:hidden;">
     <table><thead><tr><th>Group</th><th>Project</th><th>Task / Detail</th><th>Description</th><th>Hours</th><th>Rate</th><th>Amount</th></tr></thead>
     <tbody id="report-body"></tbody>
     <tfoot id="report-foot"></tfoot></table>
+  </div>
+  </div>
+  <div id="activity-area" style="display:none;">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+        <div><div class="card-title" style="margin:0 0 4px;">Activity Statements</div>
+          <div style="font-size:12px;color:var(--muted);">Chronological, ready for your monthly activity report. You can edit the text before copying.</div></div>
+        <button class="btn btn-primary" onclick="copyActivityText()">📋 Copy to Clipboard</button>
+      </div>
+      <textarea id="activity-text" style="width:100%;min-height:340px;resize:vertical;font-family:inherit;font-size:14px;line-height:1.75;padding:16px;"></textarea>
+      <div id="activity-notes" style="font-size:12px;color:var(--muted);margin-top:14px;line-height:1.6;"></div>
+    </div>
   </div>
 </div>
 
@@ -1572,6 +1590,201 @@ function exportExpensesQB(){
 }
 
 // ============ REPORTS ============
+// ============ ACTIVITY STATEMENTS ============
+const ACT_VERBS=[['review','reviewed','reviewing'],['update','updated','updating'],['draft','drafted','drafting'],['revise','revised','revising'],['edit','edited','editing'],['finalize','finalized','finalizing'],['prepare','prepared','preparing'],['develop','developed','developing'],['create','created','creating'],['design','designed','designing'],['research','researched','researching'],['analyze','analyzed','analyzing'],['compile','compiled','compiling'],['coordinate','coordinated','coordinating'],['conduct','conducted','conducting'],['attend','attended','attending'],['facilitate','facilitated','facilitating'],['lead','led','leading'],['present','presented','presenting'],['discuss','discussed','discussing'],['plan','planned','planning'],['schedule','scheduled','scheduling'],['submit','submitted','submitting'],['send','sent','sending'],['write','wrote','writing'],['outline','outlined','outlining'],['organize','organized','organizing'],['manage','managed','managing'],['monitor','monitored','monitoring'],['track','tracked','tracking'],['support','supported','supporting'],['provide','provided','providing'],['respond','responded','responding'],['email','emailed','emailing'],['contact','contacted','contacting'],['proofread','proofread','proofreading'],['format','formatted','formatting'],['identify','identified','identifying'],['assess','assessed','assessing'],['evaluate','evaluated','evaluating'],['build','built','building'],['test','tested','testing'],['document','documented','documenting'],['refine','refined','refining'],['complete','completed','completing'],['join','joined','joining'],['host','hosted','hosting'],['deliver','delivered','delivering'],['upload','uploaded','uploading'],['post','posted','posting'],['pitch','pitched','pitching'],['translate','translated','translating'],['summarize','summarized','summarizing'],['synthesize','synthesized','synthesizing'],['collaborate','collaborated','collaborating'],['confirm','confirmed','confirming'],['clarify','clarified','clarifying'],['align','aligned','aligning'],['advise','advised','advising'],['brief','briefed','briefing'],['assist','assisted','assisting'],['execute','executed','executing'],['implement','implemented','implementing'],['launch','launched','launching'],['map','mapped','mapping'],['audit','audited','auditing'],['source','sourced','sourcing'],['recruit','recruited','recruiting'],['gather','gathered','gathering'],['collect','collected','collecting'],['select','selected','selecting'],['negotiate','negotiated','negotiating'],['approve','approved','approving'],['incorporate','incorporated','incorporating'],['address','addressed','addressing'],['resolve','resolved','resolving'],['reconcile','reconciled','reconciling'],['pull','pulled','pulling'],['read','read','reading'],['participate','participated','participating'],['continue','continued','continuing'],['follow','followed','following'],['coach','coached','coaching'],['train','trained','training'],['reach','reached','reaching'],['share','shared','sharing'],['circulate','circulated','circulating'],['request','requested','requesting'],['obtain','obtained','obtaining'],['finish','finished','finishing'],['start','started','starting'],['begin','began','beginning'],['set','set','setting'],['hold','held','holding'],['meet','met','meeting'],['speak','spoke','speaking'],['give','gave','giving'],['make','made','making'],['take','took','taking'],['run','ran','running'],['check','checked','checking'],['inventory','inventoried','inventorying'],['sort','sorted','sorting'],['file','filed','filing'],['log','logged','logging'],['invoice','invoiced','invoicing'],['bill','billed','billing']];
+const ACT_MAP={};
+ACT_VERBS.forEach(v=>{v.forEach(f=>{if(!ACT_MAP[f])ACT_MAP[f]=v;});});
+const ACT_IRREG_PAST=['wrote','led','met','sent','built','held','ran','began','gave','made','spoke','took','brought','chose','drew','read'];
+const ACT_MEET=['meeting','meetings','call','calls','webinar','webinars','workshop','session','sessions','briefing','huddle','check-in','checkin','kickoff','kick-off','sync','standup','stand-up','conference','interview','interviews','debrief','roundtable','townhall'];
+const ACT_MEET_VERBS=['participate','attend','join','host','hold','meet','speak','facilitate','lead','present','deliver','conduct','brief','coach','train'];
+const ACT_CONT_OK=['review','update','draft','revise','edit','finalize','prepare','develop','create','design','research','analyze','compile','write','outline','refine','build','document','organize','plan','proofread','format','summarize','synthesize','map','audit','test','implement','gather','collect','coordinate','manage','monitor','track','compile','finish','complete','work'];
+const ACT_SKIP=new Set(['the','a','an','our','my','their','his','her','its','this','that','these','those','all','each','any','some','no','new','with','on','in','for','to','from','of','at','by','about','up','out','over','into','through','between','and','or','as','after','before','during','regarding','re','per','via','following']);
+const ACT_NOTES_AFTER=['notes','recording','recordings','summary','agenda','minutes','materials','follow-up','followup','invite','transcript'];
+const ACT_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function actClean(w){return w.replace(/[,;:.]+$/,'');}
+function actIsMeetNoun(w){return ACT_MEET.includes(actClean(w).toLowerCase());}
+function actProperSet(){
+  const set=new Set();
+  projects.forEach(p=>{((p.name||'')+' '+(p.client||'')).split(/\s+/).forEach(w=>{const c=actClean(w);if(c.length>2)set.add(c.toLowerCase());});});
+  return set;
+}
+function actSplitPurpose(text){
+  const re=/\s+(to (?:prepare|ensure|finalize|address|confirm|align|identify|develop|discuss|plan|incorporate|coordinate|clarify|update|inform|facilitate|complete|resolve|advance|assess|determine|establish|schedule|submit|share|help|enable|build)\b|to support (?:the|our|their|a|an|planning|development|ongoing|upcoming|effort)|in order to\b|in preparation for\b|ahead of\b|so that\b)/i;
+  const m=text.match(re);
+  return m?[text.slice(0,m.index),text.slice(m.index)]:[text,''];
+}
+function actPlural(w){return /s$/i.test(w)&&!/(ss|us|is)$/i.test(w);}
+function actTheFor(words,proper,afterSentenceStart){
+  // returns words with a leading "the" and lowered first word when appropriate
+  if(!words.length)return words;
+  const w=words[0], c=actClean(w), lc=c.toLowerCase();
+  if(/^[0-9"'(\[]/.test(w))return words;
+  const out=words.slice();
+  const isAcr=/^[A-Z0-9]{2,}/.test(c)&&c===c.toUpperCase();
+  const isProper=isAcr||proper.has(lc)||(!afterSentenceStart&&/^[A-Z]/.test(c));
+  if(ACT_SKIP.has(lc)){ if(afterSentenceStart&&/^[A-Z]/.test(c)&&!isAcr&&!proper.has(lc))out[0]=w.charAt(0).toLowerCase()+w.slice(1); return out; }
+  if(isProper)return out;
+  if(actPlural(c)){ if(afterSentenceStart&&/^[A-Z][a-z]/.test(c))out[0]=w.charAt(0).toLowerCase()+w.slice(1); return out; }
+  if(afterSentenceStart&&/^[A-Z][a-z]/.test(c))out[0]=w.charAt(0).toLowerCase()+w.slice(1);
+  return ['the'].concat(out);
+}
+function actParseLead(words){
+  const verbs=[]; let i=0;
+  while(i<words.length){
+    const raw=words[i], w=actClean(raw), lw=w.toLowerCase();
+    let ent=ACT_MAP[lw];
+    if(!ent&&verbs.length===0&&(/^[a-z]+ed$/i.test(w)||ACT_IRREG_PAST.includes(lw)))ent=[lw,w.toLowerCase(),null];
+    if(!ent)break;
+    if(verbs.length===0&&ent[2]&&lw===ent[2]&&words[1]&&actIsMeetNoun(words[1])&&!ACT_NOTES_AFTER.includes((words[2]||'').toLowerCase()))break;
+    verbs.push(ent); i++;
+    if(i<words.length&&/^(and|&)$/i.test(words[i])&&i+1<words.length&&ACT_MAP[actClean(words[i+1]).toLowerCase()]){i++;continue;}
+    if(/,$/.test(raw)&&i<words.length){let j=i;if(/^(and|&)$/i.test(words[j]))j++;if(j<words.length&&ACT_MAP[actClean(words[j]).toLowerCase()]){i=j;continue;}}
+    break;
+  }
+  return verbs.length?{verbs:verbs,rest:words.slice(i)}:null;
+}
+function actJoin(list){return list.length<3?list.join(' and '):list.slice(0,-1).join(', ')+', and '+list[list.length-1];}
+function actCap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function actFixPurpose(p){
+  return p.replace(/\b(prepare for|preparation for|ahead of) (\S+)/i,function(m0,lead,w){
+    const c=actClean(w).toLowerCase();
+    if(ACT_SKIP.has(c)||/^[A-Z0-9]/.test(w)||actPlural(c))return m0;
+    return lead+' the '+w;
+  });
+}
+// returns {text, key, cont:{...}} for one clause; dateStr is inserted after the main clause
+function actClause(part,task,dateStr,seen,pid,proper){
+  let text=part.trim().replace(/\.+$/,'');
+  if(!text)return null;
+  const split=actSplitPurpose(text);
+  const main=split[0].trim(), purpose=actFixPurpose(split[1]);
+  const words=main.split(/\s+/);
+  const lead=actParseLead(words);
+  const hasMeetEarly=words.slice(0,6).some(actIsMeetNoun);
+  const taskMeet=ACT_MEET.some(m=>(task||'').toLowerCase().includes(m));
+  let lead1='', obj='', key='', contLead=null;
+  if(lead){
+    const verbs=lead.verbs;
+    const bases=verbs.map(v=>v[0]);
+    let rest=lead.rest;
+    const isCont=bases[0]==='continue';
+    if(bases[0]==='participate'&&!(rest[0]&&/^in$/i.test(rest[0]))){rest=['in'].concat(rest);}
+    let restOut=rest;
+    if(!isCont&&!(rest[0]&&/^(in|on|with|up|out|to|for|from|at|about)$/i.test(rest[0]))){
+      restOut=actTheFor(rest,proper,false);
+      if(rest[0]&&!ACT_SKIP.has(actClean(rest[0]).toLowerCase())&&/^[A-Z][a-z]/.test(actClean(rest[0]))&&!proper.has(actClean(rest[0]).toLowerCase())&&actParseLead([rest[0]])==null){/* keep capitalized proper-looking word */}
+    } else if(rest[0]&&/^(in)$/i.test(rest[0])){
+      const after=actTheFor(rest.slice(1),proper,false); restOut=['in'].concat(after);
+    }
+    lead1=actJoin(verbs.map((v,i)=>{const f=v[1]||v[0];return i===0?actCap(f):f;}));
+    obj=restOut.join(' ');
+    key=pid+'|'+rest.join(' ').toLowerCase().replace(/[^a-z0-9 ]/g,'');
+    if(seen&&verbs.every(v=>v[2])&&bases.every(b=>ACT_CONT_OK.includes(b))&&!isCont&&seen.has(key)){
+      lead1='Continued '+actJoin(verbs.map(v=>v[2]));
+    }
+  } else if(hasMeetEarly||taskMeet){
+    const w2=actTheFor(words,proper,true);
+    lead1='Participated in'; obj=w2.join(' ');
+    key=pid+'|'+main.toLowerCase().replace(/[^a-z0-9 ]/g,'');
+  } else {
+    const w2=actTheFor(words,proper,true);
+    lead1='Worked on'; obj=w2.join(' ');
+    key=pid+'|'+main.toLowerCase().replace(/[^a-z0-9 ]/g,'');
+    if(seen&&seen.has(key))lead1='Continued working on';
+  }
+  const sentence=lead1+(obj?' '+obj:'')+' on '+dateStr+purpose+'.';
+  return {sentence:sentence,key:key};
+}
+function actDateStr(d,multiYear){
+  const p=d.split('-').map(Number);
+  return ACT_MONTHS[p[1]-1]+' '+p[2]+(multiYear?', '+p[0]:'');
+}
+function buildActivityStatements(from,to,pid){
+  const proper=actProperSet();
+  const all=entries.filter(e=>e.date).slice().sort((a,b)=>a.date.localeCompare(b.date)||String(a.id).localeCompare(String(b.id)));
+  const multiYear=from.slice(0,4)!==to.slice(0,4);
+  const seen=new Set(); const byProj={}; const missing=[];
+  let i=0;
+  while(i<all.length){
+    // process one date at a time so same-day repeats do not count as "continued"
+    let j=i; while(j<all.length&&all[j].date===all[i].date)j++;
+    const dayKeys=[];
+    for(let k=i;k<j;k++){
+      const e=all[k]; const p=gp(e.projectId); if(!p)continue;
+      const inRange=e.date>=from&&e.date<=to&&(!pid||e.projectId===pid);
+      const ds=actDateStr(e.date,multiYear);
+      let desc=(e.desc||'').trim();
+      if(!desc){
+        const t=(e.task||'').trim();
+        if(inRange){
+          missing.push({date:e.date,p:p,task:t});
+          (byProj[p.id]=byProj[p.id]||{p:p,lines:[]}).lines.push('Worked on '+(t?t.toLowerCase()+' ':'')+'activities on '+ds+'.');
+        }
+        continue;
+      }
+      const parts=desc.split(/;|\n/);
+      parts.forEach(part=>{
+        const r=actClause(part,e.task,ds,seen,e.projectId,proper);
+        if(!r)return;
+        dayKeys.push(r.key);
+        if(inRange)(byProj[p.id]=byProj[p.id]||{p:p,lines:[]}).lines.push(r.sentence);
+      });
+    }
+    dayKeys.forEach(k=>seen.add(k));
+    i=j;
+  }
+  const groups=Object.values(byProj).sort((a,b)=>(a.p.code+' '+a.p.name).localeCompare(b.p.code+' '+b.p.name,undefined,{sensitivity:'base'}));
+  return {groups:groups,missing:missing};
+}
+let reportMode='time';
+function setReportMode(m){
+  reportMode=m;
+  const act=m==='activity';
+  document.getElementById('time-report-area').style.display=act?'none':'';
+  document.getElementById('activity-area').style.display=act?'block':'none';
+  document.getElementById('report-export-btns').style.display=act?'none':'';
+  document.getElementById('report-group-wrap').style.display=act?'none':'';
+  document.getElementById('report-run-btn').style.display=act?'none':'';
+  document.getElementById('activity-run-btn').style.display=act?'':'none';
+  document.getElementById('rm-time').className='btn btn-sm'+(act?'':' btn-primary');
+  document.getElementById('rm-activity').className='btn btn-sm'+(act?' btn-primary':'');
+  if(act)runActivityReport();
+}
+function runActivityReport(){
+  const from=document.getElementById('report-from').value;
+  const to=document.getElementById('report-to').value;
+  const pid=document.getElementById('report-project').value;
+  const res=buildActivityStatements(from,to,pid);
+  const ta=document.getElementById('activity-text');
+  let out=[];
+  res.groups.forEach((g,gi)=>{
+    if(res.groups.length>1)out.push((gi?'\n':'')+g.p.name);
+    g.lines.forEach(l=>out.push('• '+l));
+  });
+  ta.value=out.join('\n');
+  const notes=document.getElementById('activity-notes');
+  if(!res.groups.length){ta.value='';notes.innerHTML='No time entries found for this period.';return;}
+  let n='Review each statement before you paste it. Statements are built from your entry descriptions, so more specific descriptions give better wording.';
+  if(res.missing.length)n+=` <strong>${res.missing.length} entr${res.missing.length===1?'y has':'ies have'} no description</strong> and ${res.missing.length===1?'was':'were'} summarized from the task name only (${res.missing.slice(0,6).map(m=>actDateStr(m.date,false)+' '+m.p.code).join(', ')}${res.missing.length>6?', …':''}).`;
+  notes.innerHTML=n;
+}
+function copyActivityText(){
+  const ta=document.getElementById('activity-text');
+  const text=ta.value;
+  if(!text.trim()){showToast('Nothing to copy yet');return;}
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  let html='',open=false;
+  text.split('\n').forEach(line=>{
+    if(line.startsWith('• ')){if(!open){html+='<ul>';open=true;}html+='<li>'+esc(line.slice(2))+'</li>';}
+    else{if(open){html+='</ul>';open=false;}if(line.trim())html+='<p><strong>'+esc(line)+'</strong></p>';}
+  });
+  if(open)html+='</ul>';
+  const done=()=>showToast('Copied. Paste into your report.');
+  const fallback=()=>{ta.focus();ta.select();try{document.execCommand('copy');done();}catch(e){showToast('Select the text and copy it manually');}};
+  if(navigator.clipboard&&window.ClipboardItem){
+    navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([text],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]).then(done,fallback);
+  } else fallback();
+}
 function initReports(){
   const today=new Date();
   document.getElementById('report-from').value=new Date(today.getFullYear(),today.getMonth(),1).toISOString().split('T')[0];
