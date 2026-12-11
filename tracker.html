@@ -80,15 +80,33 @@
   --shadow: 0 2px 12px rgba(0,0,0,0.07); --shadow-lg: 0 8px 32px rgba(0,0,0,0.1);
 }
 body.dark {
-  --bg:#0f0d0b; --surface:#1c1917; --surface2:#242220;
-  --border:#2e2b28; --border2:#3d3935;
-  --pink-light:#3d1228; --orange-light:#2d1800; --green-light:#0a2318;
-  --text:#f0ede8; --text2:#c8c4be; --muted:#7a7670;
-  --shadow:0 2px 12px rgba(0,0,0,0.3); --shadow-lg:0 8px 32px rgba(0,0,0,0.5);
+  --bg:#1A1A2E; --surface:#242442; --surface2:#2C2C4C;
+  --border:#3A3A5E; --border2:#4A4A72;
+  --pink:#EDE6D6; --pink-light:#33335A;
+  --orange:#CFC6B0; --orange-light:#33335A;
+  --green:#BDBBCB; --green-light:#33335A; --green-mid:#BDBBCB;
+  --text:#F5F0E8; --text2:#DAD5CC; --muted:#AFAABD;
+  --shadow:0 2px 12px rgba(0,0,0,.35); --shadow-lg:0 8px 32px rgba(0,0,0,.5);
 }
-body.dark tbody tr:hover td { background:#1f1d1b; }
-body.dark .invoice-preview { background:#1c1917; color:#f0ede8; }
-body.dark .cal-day.has-entries { background:#200f18; }
+body.dark tbody tr:hover td { background:#2F2F52; }
+body.dark .invoice-preview { background:#242442; color:#F5F0E8; }
+body.dark .cal-day.has-entries { background:#2F2F52; }
+body.dark .btn-primary, body.dark .btn-orange, body.dark .btn-green { color:#1A1A2E; }
+body.dark .btn-primary:hover { background:#FFFFFF;color:#1A1A2E;border-color:#FFFFFF; }
+body.dark .btn-orange:hover { background:#E3DCC8;color:#1A1A2E; }
+body.dark .btn-green:hover { background:#D3D1DE;color:#1A1A2E; }
+body.dark .stat-card.teal::after { background:#9C9AB0; }
+body.dark .bar-fill.pink { background:linear-gradient(90deg,#D9D1C0,#F2ECE0); }
+body.dark .bar-fill.orange { background:linear-gradient(90deg,#B8AE98,#D6CDB8); }
+body.dark .bar-fill.green { background:linear-gradient(90deg,#9C9AB0,#BDBBCB); }
+body.dark .bar-fill.gray { background:linear-gradient(90deg,#5A5A80,#74749A); }
+body.dark .dash-alert.amber { background:#2F2F52;border-color:#6A6A92;color:#E9E3D4; }
+body.dark .dash-alert.red { background:#38385E;border-color:#EDE6D6;color:#F5F0E8; }
+body.dark .toast { color:#1A1A2E; }
+body.dark #view-expenses td span[style*="border-radius:20px"] { background:#33335A !important;color:#DAD5CC !important; }
+body.dark .cal-entry-link, body.dark .cal-legend span { filter:grayscale(1) brightness(1.15); }
+body.dark .invoice-table .section-header td { background:#33335A;color:#DAD5CC; }
+body.dark .invoice-table th { background:#14142A; }
 .dark-toggle { width:30px;height:16px;background:var(--border2);border-radius:8px;position:relative;cursor:pointer;border:none;transition:background .25s;flex-shrink:0; }
 .dark-toggle.on { background:var(--pink); }
 .dark-toggle::after { content:'';position:absolute;width:12px;height:12px;background:#fff;border-radius:50%;top:2px;left:2px;transition:left .25s; }
@@ -210,10 +228,12 @@ select option { background:#fff; }
 .dash-alert.amber { background:#fef3c7;border-color:#f0d58a;color:#92400e; }
 .dash-alert.red { background:var(--pink-light);border-color:var(--pink);color:#9d1052; }
 .dash-alert.note { background:var(--surface);border-color:var(--border2);color:var(--text2); }
-.bd-box { background:var(--surface2);border:1.5px solid var(--border);border-radius:14px;padding:26px; }
-.bd-month { padding:16px 0;border-top:1px solid var(--border); }
-.bd-month-head { display:flex;align-items:baseline;gap:10px;font-family:Georgia,serif;font-size:15px;font-weight:700; }
-.bd-row { display:flex;align-items:baseline;gap:12px;font-size:12.5px;color:var(--text2);padding:6px 0 0 14px; }
+.bd-box { background:var(--surface2);border:1.5px solid var(--border);border-radius:14px;padding:22px 26px; }
+.bd-grid { display:grid;grid-template-columns:1fr 1fr;gap:0 44px; }
+@media (max-width:900px) { .bd-grid { grid-template-columns:1fr; } }
+.bd-month { padding:10px 0 8px;border-top:1px solid var(--border); }
+.bd-month-head { display:flex;align-items:baseline;gap:10px;font-family:Georgia,serif;font-size:14px;font-weight:700; }
+.bd-row { display:flex;align-items:baseline;gap:10px;font-size:12px;line-height:1.35;color:var(--text2);padding:3px 0 0 10px; }
 .ri-head { display:flex;align-items:baseline;gap:10px;flex-wrap:wrap; }
 .ri-month { display:flex;align-items:center;gap:12px;font-size:12.5px;color:var(--text2);padding:6px 0 0 14px; }
 .report-controls { background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:18px 22px;display:flex;gap:14px;align-items:flex-end;margin-bottom:28px;flex-wrap:wrap;box-shadow:var(--shadow); }
@@ -952,8 +972,7 @@ function dashProjSearchChange(){dashProjSearch=document.getElementById('dash-pro
 const PROJ_CLR={pink:'var(--pink)',orange:'var(--orange)',green:'var(--green)',gray:'#b8b2a8'};
 function projColorKey(p){
   if(!p||!isActiveProject(p))return p?'gray':'pink';
-  const i=projects.findIndex(x=>x.id===p.id);
-  return ['pink','orange','green'][(i<0?0:i)%3];
+  return 'pink';
 }
 function renderHoursChart(){
   const ms=isoLocal(dashMonth), me=isoLocal(new Date(dashMonth.getFullYear(),dashMonth.getMonth()+1,0));
@@ -1057,10 +1076,10 @@ function renderBilledToDate(){
         <select onchange="billedYearChange(this.value)" style="width:auto;">${opts}</select>
         <strong style="font-family:Georgia,serif;font-size:22px;color:var(--text);">${money0(grand)}</strong>
       </div>
-    </div>`+(monthData.length?monthData.map(m=>`<div class="bd-month">
+    </div>`+(monthData.length?'<div class="bd-grid">'+monthData.map(m=>`<div class="bd-month">
       <div class="bd-month-head"><span>${monthLabelOf(m.k)}</span><span style="margin-left:auto;color:var(--green);">${money0(m.total)}</span></div>
       ${m.rows.map(r=>`<div class="bd-row"><span style="color:var(--pink);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;min-width:54px;">${r.p.code}</span><span>${r.p.name}</span><span style="color:var(--muted);">${r.h.toFixed(1)} hrs</span><span style="margin-left:auto;">${money0(r.amt)}</span></div>`).join('')}
-    </div>`).join(''):`<div style="color:var(--muted);font-size:13px;padding-top:14px;">No billed months yet.</div>`)+`</div>`;
+    </div>`).join('')+'</div>':`<div style="color:var(--muted);font-size:13px;padding-top:14px;">No billed months yet.</div>`)+`</div>`;
 }
 function renderDashAlerts(){
   const el=document.getElementById('dash-alerts');
