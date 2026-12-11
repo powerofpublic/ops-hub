@@ -505,7 +505,7 @@ select option { background:#fff; }
     <div class="form-group"><label class="form-label">To</label><input type="date" id="exp-filter-to"></div>
     <div class="form-group"><label class="form-label">Project</label><select id="exp-filter-project"><option value="">All Projects</option></select></div>
     <div class="form-group"><label class="form-label">Category</label>
-      <select id="exp-filter-cat"><option value="">All</option><option>Travel</option><option>Meals</option><option>Mileage</option><option>Software</option><option>Office Supplies</option><option>Subcontractor</option><option>Other</option></select>
+      <select id="exp-filter-cat"><option value="">All</option><option>Meals</option><option>Mileage</option><option>Office Supplies</option><option>Software</option><option>Subcontractor</option><option>Travel</option><option>Other</option></select>
     </div>
     <button class="btn btn-primary" onclick="renderExpenses()">Filter</button>
   </div>
@@ -704,8 +704,8 @@ select option { background:#fff; }
     <div class="form-row">
       <div class="form-group"><label class="form-label">Category</label>
         <select id="exp-category" onchange="toggleMileage()">
-          <option>Travel</option><option>Meals</option><option>Mileage</option><option>Software</option>
-          <option>Office Supplies</option><option>Subcontractor</option><option>Other</option>
+          <option>Meals</option><option>Mileage</option><option>Office Supplies</option><option>Software</option>
+          <option>Subcontractor</option><option>Travel</option><option>Other</option>
         </select>
       </div>
       <div class="form-group"><label class="form-label">Project (optional)</label>
@@ -758,6 +758,7 @@ function sbiz(){ if(window._fbSet) window._fbSet('tt2/biz',            bizProfil
 function saveInvCounter(){ if(window._fbSet) window._fbSet('tt2/inv_counter', invoiceCounter); }
 
 function gp(id){ return projects.find(p => p.id === id); }
+function sortedProjects(list){ return [...list].sort((a,b)=>(a.code+' '+a.name).localeCompare(b.code+' '+b.name,undefined,{sensitivity:'base'})); }
 function ge(id){ return entries.find(e => e.id === id); }
 function gx(id){ return expenses.find(x => x.id === id); }
 
@@ -1275,11 +1276,11 @@ function openEntryModal(editId, preselectProjectId, preselectHours, preselectDat
 function openAddEntry(){ openEntryModal(); }
 function populateProjectSelect(selId){
   document.getElementById(selId).innerHTML='<option value="">Select project…</option>'+
-    projects.filter(isActiveProject).map(p=>`<option value="${p.id}">${p.code} — ${p.name}</option>`).join('');
+    sortedProjects(projects.filter(isActiveProject)).map(p=>`<option value="${p.id}">${p.code} — ${p.name}</option>`).join('');
 }
 function populateTasks(selectTask){
   const p=gp(document.getElementById('entry-project').value);
-  document.getElementById('entry-task').innerHTML=p?p.tasks.map(t=>`<option value="${t}">${t}</option>`).join(''):'<option value="">Select task…</option>';
+  document.getElementById('entry-task').innerHTML=p?[...p.tasks].sort((x,y)=>x.localeCompare(y,undefined,{sensitivity:'base'})).map(t=>`<option value="${t}">${t}</option>`).join(''):'<option value="">Select task…</option>';
   if(selectTask) document.getElementById('entry-task').value=selectTask;
 }
 function saveEntry(){
@@ -1438,7 +1439,7 @@ function initExpenses(){
   document.getElementById('exp-filter-from').value=ms.toISOString().split('T')[0];
   document.getElementById('exp-filter-to').value=today.toISOString().split('T')[0];
   document.getElementById('exp-filter-project').innerHTML='<option value="">All Projects</option>'+
-    projects.map(p=>`<option value="${p.id}">${p.code} — ${p.name}</option>`).join('');
+    sortedProjects(projects).map(p=>`<option value="${p.id}">${p.code} — ${p.name}</option>`).join('');
   renderExpenses();
 }
 function renderExpenses(){
@@ -1482,7 +1483,7 @@ function openExpenseModal(editId){
   document.getElementById('exp-modal-title').textContent=x?'Edit Expense':'Add Expense';
   document.getElementById('exp-delete-btn').style.display=x?'inline-flex':'none';
   document.getElementById('exp-project').innerHTML='<option value="">None / General</option>'+
-    projects.filter(isActiveProject).map(p=>`<option value="${p.id}">${p.code} — ${p.name}</option>`).join('');
+    sortedProjects(projects.filter(isActiveProject)).map(p=>`<option value="${p.id}">${p.code} — ${p.name}</option>`).join('');
   document.getElementById('exp-date').value=x?x.date:new Date().toISOString().split('T')[0];
   document.getElementById('exp-amount').value=x?x.amount:'0';
   document.getElementById('exp-vendor').value=x?x.vendor:'';
@@ -1554,7 +1555,7 @@ function initReports(){
   document.getElementById('report-from').value=new Date(today.getFullYear(),today.getMonth(),1).toISOString().split('T')[0];
   document.getElementById('report-to').value=today.toISOString().split('T')[0];
   document.getElementById('report-project').innerHTML='<option value="">All Projects</option>'+
-    projects.map(p=>`<option value="${p.id}">${p.code} — ${p.name}</option>`).join('');
+    sortedProjects(projects).map(p=>`<option value="${p.id}">${p.code} — ${p.name}</option>`).join('');
 }
 function runReport(){
   const from=document.getElementById('report-from').value;
@@ -1768,7 +1769,7 @@ function initInvoice(){
   document.getElementById('inv-number').value=nextInvNum();
   document.getElementById('inv-number').readOnly=true;
   document.getElementById('inv-project').innerHTML='<option value="">Select project…</option>'+
-    projects.filter(billableProj).map(p=>`<option value="${p.id}">${p.code} — ${p.name}</option>`).join('');
+    sortedProjects(projects.filter(billableProj)).map(p=>`<option value="${p.id}">${p.code} — ${p.name}</option>`).join('');
   // Restore saved biz profile
   if(bizProfile.fromName)  document.getElementById('inv-from-name').value=bizProfile.fromName;
   if(bizProfile.fromAddr1) document.getElementById('inv-from-addr1').value=bizProfile.fromAddr1;
